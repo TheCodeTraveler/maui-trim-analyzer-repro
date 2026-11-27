@@ -50,7 +50,10 @@ run_leg() {
 
 run_leg bug-maui-library MauiLib/MauiLib.csproj bug "$BUG_PROPS"
 run_leg bug-explicit-only-library ExplicitOnlyLib/ExplicitOnlyLib.csproj bug "$BUG_PROPS"
+run_leg bug-aot-only-library AotOnlyLib/AotOnlyLib.csproj bug "$BUG_PROPS"
 run_leg control-plain-library PlainLib/PlainLib.csproj clean "$CLEAN_PROPS"
+run_leg control-plain-aot-only-library PlainAotOnlyLib/PlainAotOnlyLib.csproj clean "$CLEAN_PROPS"
+run_leg control-plain-explicit-only-library PlainExplicitOnlyLib/PlainExplicitOnlyLib.csproj clean "$CLEAN_PROPS"
 run_leg workaround-opt-out MauiLib/MauiLib.csproj clean "$CLEAN_PROPS" -p:_MauiDoNotConfigureTrimAnalyzer=true
 
 # Directory.Build.targets is imported after the package's nuget.g.targets, so it wins with only public properties.
@@ -69,8 +72,8 @@ run_leg workaround-directory-build-targets .workaround-dbt/MauiLib/MauiLib.cspro
 # Fix legs: a private package folder holds a patched copy of the shipped targets; build servers are off
 # because a warm server keeps the old import and reports a false "still broken".
 mkdir -p .fixleg
-cp -R MauiLib ExplicitOnlyLib shared .fixleg/
-rm -rf .fixleg/MauiLib/obj .fixleg/MauiLib/bin .fixleg/ExplicitOnlyLib/obj .fixleg/ExplicitOnlyLib/bin
+cp -R MauiLib ExplicitOnlyLib AotOnlyLib shared .fixleg/
+rm -rf .fixleg/MauiLib/obj .fixleg/MauiLib/bin .fixleg/ExplicitOnlyLib/obj .fixleg/ExplicitOnlyLib/bin .fixleg/AotOnlyLib/obj .fixleg/AotOnlyLib/bin
 export NUGET_PACKAGES="$PWD/.fixleg/packages"
 dotnet restore .fixleg/MauiLib/MauiLib.csproj > results/fix-patch-restore.log 2>&1 || { echo "fix leg restore failed"; fail=1; }
 targets=$(find "$NUGET_PACKAGES/microsoft.maui.controls.build.tasks/11.0.10/buildTransitive/netstandard2.0" -name Microsoft.Maui.Controls.Common.targets 2>/dev/null | head -n 1)
@@ -82,6 +85,7 @@ fi
 if [ $patched -eq 1 ]; then
   run_leg fix-patched-maui-library .fixleg/MauiLib/MauiLib.csproj clean "$CLEAN_PROPS"
   run_leg fix-patched-explicit-only-library .fixleg/ExplicitOnlyLib/ExplicitOnlyLib.csproj clean "$CLEAN_PROPS"
+  run_leg fix-patched-aot-only-library .fixleg/AotOnlyLib/AotOnlyLib.csproj clean "$CLEAN_PROPS"
 else
   echo "RESULT leg=fix-patch failed: patch text absent from ${targets:-<targets file not found>}"
   fail=1
@@ -94,10 +98,10 @@ expect_row() { # name -> yes/NO for that leg's pass flag
   echo NO
 }
 all_yes() { local n; for n in "$@"; do [ "$(expect_row "$n")" = yes ] || { echo NO; return; }; done; echo yes; }
-bug=$(all_yes bug-maui-library bug-explicit-only-library)
-control=$(all_yes control-plain-library)
+bug=$(all_yes bug-maui-library bug-explicit-only-library bug-aot-only-library)
+control=$(all_yes control-plain-library control-plain-aot-only-library control-plain-explicit-only-library)
 workaround=$(all_yes workaround-opt-out workaround-directory-build-targets)
-fix=$(all_yes fix-patched-maui-library fix-patched-explicit-only-library)
+fix=$(all_yes fix-patched-maui-library fix-patched-explicit-only-library fix-patched-aot-only-library)
 sdk=$(dotnet --version)
 controls=$(grep -o '"Microsoft.Maui.Controls/[^"]*"' MauiLib/obj/project.assets.json 2>/dev/null | head -n 1 | tr -d '"')
 
@@ -112,6 +116,6 @@ controls=$(grep -o '"Microsoft.Maui.Controls/[^"]*"' MauiLib/obj/project.assets.
 } > results/summary.md
 cat results/summary.md
 [ -n "${GITHUB_STEP_SUMMARY:-}" ] && cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
-[ ${#rows[@]} -eq 7 ] || fail=1
+[ ${#rows[@]} -eq 11 ] || fail=1
 if [ $fail -eq 0 ]; then echo "REPRO-OK: bug shown, control, workarounds and patched fix clean"; else echo "REPRO-FAILED"; fi
 exit $fail

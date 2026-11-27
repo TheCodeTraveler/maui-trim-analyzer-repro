@@ -1,6 +1,6 @@
 # maui-trim-analyzer-repro
 
-Referencing `Microsoft.Maui.Controls` silently turns the trim analyzer off in a library, even when the library sets `IsAotCompatible=true` and an explicit `EnableTrimAnalyzer=true`. The AOT analyzer stays on, so IL3050 is reported while IL2026 and IL2057 are hidden.
+Referencing `Microsoft.Maui.Controls` silently turns the trim analyzer off in a library that opts in with `IsAotCompatible=true`, even with an explicit `EnableTrimAnalyzer=true`. The AOT analyzer stays on, so IL3050 is reported while IL2026 and IL2057 are hidden.
 
 CI: (run link added after the first run)
 Upstream issue: (to be filed)
@@ -23,11 +23,15 @@ Same `shared/Probe.cs` in every leg (calls a `[RequiresUnreferencedCode]` method
 |---|---|---|---|
 | bug-maui-library | `MauiLib` (Controls 11.0.10, `IsAotCompatible` and explicit `EnableTrimAnalyzer=true`) | IL2026, IL2057, IL3050 | `EnableTrimAnalyzer=false`, `SuppressTrimAnalysisWarnings=true`; only IL3050 |
 | bug-explicit-only-library | `ExplicitOnlyLib` (Controls 11.0.10, only explicit `EnableTrimAnalyzer=true` and `EnableAotAnalyzer=true`) | IL2026, IL2057, IL3050 | same; only IL3050 |
+| bug-aot-only-library | `AotOnlyLib` (Controls 11.0.10, only `IsAotCompatible=true`; the documented, most common opt-in) | IL2026, IL2057, IL3050 | same; only IL3050 |
 | control-plain-library | `PlainLib` (same as MauiLib, no MAUI) | IL2026, IL2057, IL3050 | as expected |
+| control-plain-aot-only-library | `PlainAotOnlyLib` (same as AotOnlyLib, no MAUI) | IL2026, IL2057, IL3050 | as expected |
+| control-plain-explicit-only-library | `PlainExplicitOnlyLib` (same as ExplicitOnlyLib, no MAUI) | IL2026, IL2057, IL3050 | as expected |
 | workaround-opt-out | `MauiLib` + `-p:_MauiDoNotConfigureTrimAnalyzer=true` | IL2026, IL2057, IL3050 | as expected (undocumented property) |
 | workaround-directory-build-targets | `MauiLib` + `EnableTrimAnalyzer=true` in `Directory.Build.targets` | IL2026, IL2057, IL3050 | as expected (public properties only) |
 | fix-patched-maui-library | `MauiLib` with the recommended fix patched into the package's targets | IL2026, IL2057, IL3050 | as expected |
 | fix-patched-explicit-only-library | `ExplicitOnlyLib` with the same patch | IL2026, IL2057, IL3050 | as expected |
+| fix-patched-aot-only-library | `AotOnlyLib` with the same patch | IL2026, IL2057, IL3050 | as expected |
 
 ## CI
 
@@ -52,7 +56,7 @@ Skip the block for libraries that opt in, and do not override an explicit `Enabl
 </PropertyGroup>
 ```
 
-`IsAotCompatible` is checked directly because the SDK derives `IsTrimmable` from it later in evaluation. The two fix legs apply this patch to the restored package and pass.
+`IsAotCompatible` is checked directly because the SDK derives `IsTrimmable` from it later in evaluation. The three fix legs apply this patch to the restored package and pass.
 
 ## Workarounds
 
