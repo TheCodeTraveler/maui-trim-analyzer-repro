@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsTrimmable>true</IsTrimmable>
+    <!-- Only supplies the IL3050 sentinel: IsTrimmable alone turns on just the trim analyzer. -->
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../shared/Probe.cs" />
+  </ItemGroup>
+</Project>

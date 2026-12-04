@@ -1,4 +1,4 @@
-name: repro
+name: Repro
 
 on:
   push:
