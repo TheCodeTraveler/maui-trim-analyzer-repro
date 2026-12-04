@@ -3,7 +3,7 @@
 Referencing `Microsoft.Maui.Controls` silently turns the trim analyzer off in a library that opts in with `IsTrimmable=true` or `IsAotCompatible=true`, even with an explicit `EnableTrimAnalyzer=true`. The AOT analyzer stays on, so IL3050 is reported while IL2026 and IL2057 are hidden.
 
 CI: https://github.com/TheCodeTraveler/maui-trim-analyzer-repro/actions/runs/47249673070 (green = every bug build shows the bug; control, workaround and fix builds clean)
-Upstream issue: (to be filed)
+Upstream issue: https://github.com/dotnet/maui/issues/41228
 
 ## Repro
 
