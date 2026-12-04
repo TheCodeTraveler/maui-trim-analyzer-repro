@@ -11,7 +11,7 @@ Upstream issue: (to be filed)
 ./run.sh
 ```
 
-Needs the .NET SDK from `global.json`, bash and perl (macOS, Linux and Git Bash have both). No workload, device or emulator.
+Runs on macOS or Linux (on Windows, use WSL). Needs the .NET SDK from `global.json`, bash and perl. No workload, device or emulator.
 
 Versions: .NET SDK 11.0.100 (`rollForward: disable`), Microsoft.Maui.Controls 11.0.10, GitHub runner image ubuntu-24.04. `results/summary.md` starts with a verdict line and prints the resolved SDK and package.
 
